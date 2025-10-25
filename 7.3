@@ -1,0 +1,418 @@
+CREATE DATABASE studentdb;
+
+
+2	+
+USE studentdb;
+3	+
+4	+
+CREATE TABLE Student (
+5	+
+    StudentID INT PRIMARY KEY,
+6	+
+    Name VARCHAR(50),
+7	+
+    Department VARCHAR(50),
+8	+
+    Marks DOUBLE
+9	+
+);
+10	+
+package model;
+11	+
+12	+
+public class Student {
+13	+
+    private int studentID;
+14	+
+    private String name;
+15	+
+    private String department;
+16	+
+    private double marks;
+17	+
+18	+
+    // Constructor
+19	+
+    public Student(int studentID, String name, String department, double marks) {
+20	+
+        this.studentID = studentID;
+21	+
+        this.name = name;
+22	+
+        this.department = department;
+23	+
+        this.marks = marks;
+24	+
+    }
+25	+
+26	+
+    // Getters and Setters
+27	+
+    public int getStudentID() { return studentID; }
+28	+
+    public void setStudentID(int studentID) { this.studentID = studentID; }
+29	+
+30	+
+    public String getName() { return name; }
+31	+
+    public void setName(String name) { this.name = name; }
+32	+
+33	+
+    public String getDepartment() { return department; }
+34	+
+    public void setDepartment(String department) { this.department = department; }
+35	+
+36	+
+    public double getMarks() { return marks; }
+37	+
+    public void setMarks(double marks) { this.marks = marks; }
+38	+
+39	+
+    // toString for display
+40	+
+    @Override
+41	+
+    public String toString() {
+42	+
+        return String.format("%-10d %-20s %-15s %-10.2f",
+43	+
+                studentID, name, department, marks);
+44	+
+    }
+45	+
+}
+46	+
+package controller;
+47	+
+48	+
+import java.sql.*;
+49	+
+import java.util.*;
+50	+
+import model.Student;
+51	+
+52	+
+public class StudentDAO {
+53	+
+54	+
+    // Database configuration
+55	+
+    private final String URL = "jdbc:mysql://localhost:3306/studentdb";
+56	+
+    private final String USER = "root";       // replace with your MySQL username
+57	+
+    private final String PASSWORD = "password"; // replace with your MySQL password
+58	+
+59	+
+    // Get connection
+60	+
+    private Connection getConnection() throws SQLException, ClassNotFoundException {
+61	+
+        Class.forName("com.mysql.cj.jdbc.Driver");
+62	+
+        return DriverManager.getConnection(URL, USER, PASSWORD);
+63	+
+    }
+64	+
+65	+
+    // CREATE
+66	+
+    public void addStudent(Student s) {
+67	+
+        String sql = "INSERT INTO Student (StudentID, Name, Department, Marks) VALUES (?, ?, ?, ?)";
+68	+
+        try (Connection con = getConnection();
+69	+
+             PreparedStatement pst = con.prepareStatement(sql)) {
+70	+
+71	+
+            pst.setInt(1, s.getStudentID());
+72	+
+            pst.setString(2, s.getName());
+73	+
+            pst.setString(3, s.getDepartment());
+74	+
+            pst.setDouble(4, s.getMarks());
+75	+
+76	+
+            int rows = pst.executeUpdate();
+77	+
+            System.out.println(rows > 0 ? "✅ Student added successfully!" : "⚠️ Failed to add student.");
+78	+
+79	+
+        } catch (Exception e) {
+80	+
+            e.printStackTrace();
+81	+
+        }
+82	+
+    }
+83	+
+84	+
+    // READ
+85	+
+    public List<Student> getAllStudents() {
+86	+
+        List<Student> students = new ArrayList<>();
+87	+
+        String sql = "SELECT * FROM Student";
+88	+
+89	+
+        try (Connection con = getConnection();
+90	+
+             Statement st = con.createStatement();
+91	+
+             ResultSet rs = st.executeQuery(sql)) {
+92	+
+93	+
+            while (rs.next()) {
+94	+
+                Student s = new Student(
+95	+
+                    rs.getInt("StudentID"),
+96	+
+                    rs.getString("Name"),
+97	+
+                    rs.getString("Department"),
+98	+
+                    rs.getDouble("Marks")
+99	+
+                );
+100	+
+                students.add(s);
+101	+
+            }
+102	+
+103	+
+        } catch (Exception e) {
+104	+
+            e.printStackTrace();
+105	+
+        }
+106	+
+107	+
+        return students;
+108	+
+    }
+109	+
+110	+
+    // UPDATE
+111	+
+    public void updateStudent(Student s) {
+112	+
+        String sql = "UPDATE Student SET Name=?, Department=?, Marks=? WHERE StudentID=?";
+113	+
+        try (Connection con = getConnection();
+114	+
+             PreparedStatement pst = con.prepareStatement(sql)) {
+115	+
+116	+
+            pst.setString(1, s.getName());
+117	+
+            pst.setString(2, s.getDepartment());
+118	+
+            pst.setDouble(3, s.getMarks());
+119	+
+            pst.setInt(4, s.getStudentID());
+120	+
+121	+
+            int rows = pst.executeUpdate();
+122	+
+            System.out.println(rows > 0 ? "✅ Student updated successfully!" : "⚠️ Student not found.");
+123	+
+124	+
+        } catch (Exception e) {
+125	+
+            e.printStackTrace();
+126	+
+        }
+127	+
+    }
+128	+
+129	+
+    // DELETE
+130	+
+    public void deleteStudent(int id) {
+131	+
+        String sql = "DELETE FROM Student WHERE StudentID=?";
+132	+
+        try (Connection con = getConnection();
+133	+
+             PreparedStatement pst = con.prepareStatement(sql)) {
+134	+
+135	+
+            pst.setInt(1, id);
+136	+
+            int rows = pst.executeUpdate();
+137	+
+            System.out.println(rows > 0 ? "✅ Student deleted successfully!" : "⚠️ Student not found.");
+138	+
+139	+
+        } catch (Exception e) {
+140	+
+            e.printStackTrace();
+141	+
+        }
+142	+
+    }
+143	+
+}
+144	+
+package view;
+145	+
+146	+
+import java.util.*;
+147	+
+import model.Student;
+148	+
+import controller.StudentDAO;
+149	+
+150	+
+public class StudentView {
+151	+
+    private Scanner sc = new Scanner(System.in);
+152	+
+    private StudentDAO dao = new StudentDAO();
+153	+
+154	+
+    public void start() {
+155	+
+        int choice;
+156	+
+        do {
+157	+
+            System.out.println("\n=== STUDENT MANAGEMENT SYSTEM ===");
+158	+
+            System.out.println("1. Add Student");
+159	+
+            System.out.println("2. View All Students");
+160	+
+            System.out.println("3. Update Student");
+161	+
+            System.out.println("4. Delete Student");
+162	+
+            System.out.println("5. Exit");
+163	+
+            System.out.print("Enter your choice: ");
+164	+
+            choice = sc.nextInt();
+165	+
+166	+
+            switch (choice) {
+167	+
+                case 1 -> addStudent();
+168	+
+                case 2 -> viewAllStudents();
+169	+
+                case 3 -> updateStudent();
+170	+
+                case 4 -> deleteStudent();
+171	+
+                case 5 -> System.out.println("Exiting...");
+172	+
+                default -> System.out.println("Invalid choice. Try again!");
+173	+
+            }
+174	+
+        } while (choice != 5);
+175	+
+    }
+176	+
+177	+
+    private void addStudent() {
+178	+
+        System.out.print("Enter Student ID: ");
+179	+
+        int id = sc.nextInt();
+180	+
+        sc.nextLine(); // consume newline
+181	+
+        System.out.print("Enter Name: ");
+182	+
+        String name = sc.nextLine();
+183	+
+        System.out.print("Enter Department: ");
+184	+
+        String dept = sc.nextLine();
+185	+
+        System.out.print("Enter Marks: ");
+186	+
+        double marks = sc.nextDouble();
+187	+
+188	+
+        dao.addStudent(new Student(id, name, dept, marks));
+189	+
+    }
+190	+
+191	+
+    private void viewAllStudents() {
+192	+
+        List<Student> list = dao.getAllStudents();
+193	+
+        System.out.println("\n--- Student List ---");
+194	+
+        System.out.printf("%-10s %-20s %-15s %-10s%n", "ID", "Name", "Department", "Marks");
+195	+
+        System.out.println("----------------------------------------------------------");
+196	+
+        for (Student s : list) {
+197	+
+            System.out.println(s);
+198	+
+        }
+199	+
+    }
+200	+
+201	+
+    private void updateStudent() {
+202	+
+        System.out.print("Enter Student ID to update: ");
+203	+
+        int id = sc.nextInt();
+204	+
+        sc.nextLine();
+205	+
+        System.out.print("Enter New Name: ");
+206	+
+        String name = sc.nextLine();
+207	+
+        System.out.print("Enter New Department: ");
+208	+
+        String dept = sc.nextLine();
+209	+
+        System.out.print("Enter New Marks: ");
+210	+
+        double marks = sc.nextDouble();
+211	+
+212	+
+        dao.updateStudent(new Student(id, name, dept, marks));
+213	+
+    }
+214	+
+215	+
+    private void deleteStudent() {
+216	+
+        System.out.print("Enter Student ID to delete: ");
+217	+
+        int id = sc.nextInt();
+218	+
+        dao.deleteStudent(id);
+219	+
+    }
+220	+
+}
+221	+
+import view.StudentView;
+222	+
+223	+
+public class Main {
+224	+
+    public static void main(String[] args) {
+225	+
+        StudentView view = new StudentView();
+226	+
+        view.start();
+227	+
+    }
+228	+
+}
